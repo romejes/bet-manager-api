@@ -142,7 +142,7 @@ return [
     */
 
     'model_locations' => [
-        'app/Models',
+        'modules/*/app/Models',
     ],
 
     /*
