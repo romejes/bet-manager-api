@@ -6,8 +6,12 @@ use BetManager\Catalog\Http\Controllers\SportsBookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix("v1")->group(function () {
+    //  SportsBooks
     Route::apiResource("sportsbooks", SportsBookController::class)
         ->names("sportsbooks");
+
+    Route::patch("sportsbooks/{sportsbook}/active", [SportsBookController::class, "activate"])
+        ->name("sportsbooks.active");
 
     Route::apiResource("competition_id", CompetitionController::class)
         ->names("competitions");

@@ -14,40 +14,39 @@ class SportsBookController extends Controller
     {
     }
 
-    /**
-     * Listar casas de apuesta
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-     */
     public function index()
     {
         $sportsBooks = $this->sportsBookService->getAll();
         return SportsBookResource::collection($sportsBooks);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(CreateSportsBookRequest $request)
     {
         $sportsBook = $this->sportsBookService->create($request->all());
         return new SportsBookResource($sportsBook);
     }
 
-    /**
-     * Show the specified resource.
-     */
     public function show($id)
     {
         $sportsBook = $this->sportsBookService->find($id);
         return new SportsBookResource($sportsBook);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateSportsBookRequest $request, $id)
     {
-        $sportsBook = $this->sportsBookService->findAndUpdate($id, $request->all());
+        $sportsBook = $this->sportsBookService->edit($id, $request->all());
+        return new SportsBookResource($sportsBook);
+    }
+
+    public function destroy(int $id)
+    {
+        $this->sportsBookService->delete($id);
+        return response()->noContent();
+    }
+
+    public function activate(int $sportsBookId)
+    {
+        $sportsBook = $this->sportsBookService->toggleActive($sportsBookId);
         return new SportsBookResource($sportsBook);
     }
 }

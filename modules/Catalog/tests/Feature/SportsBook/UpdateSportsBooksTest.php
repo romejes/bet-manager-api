@@ -1,6 +1,6 @@
 <?php
 
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\SportsBook;
 
 use BetManager\Catalog\Models\SportsBook;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -31,7 +31,8 @@ class UpdateSportsBooksTest extends TestCase
             ->assertJson([
                 "data" => [
                     "id" => $sportsBook->id,
-                    "name" => $payload["name"]
+                    "name" => $payload["name"],
+                    "is_active" => $sportsBook->is_active
                 ]
             ]);
     }
@@ -81,6 +82,13 @@ class UpdateSportsBooksTest extends TestCase
         $payload = ["name" => $sportsBook->name];
         $response = $this->putJson($url, $payload);
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertJson([
+                "data" => [
+                    "id" => $sportsBook->id,
+                    "name" => $payload["name"],
+                    "is_active" => $sportsBook->is_active
+                ]
+            ]);
     }
 }

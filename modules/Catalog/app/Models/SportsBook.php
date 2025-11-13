@@ -16,7 +16,16 @@ class SportsBook extends Model
     protected $table = "sportsbooks";
 
     protected $fillable = [
-        "name"
+        "name",
+        "is_active"
+    ];
+
+    protected $attributes = [
+        "is_active" => true
+    ];
+
+    protected $casts = [
+        "is_active" => "boolean"
     ];
 
     protected static function newFactory()

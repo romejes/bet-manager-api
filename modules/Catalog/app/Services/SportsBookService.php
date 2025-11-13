@@ -45,12 +45,39 @@ class SportsBookService
      * @param array $values
      * @return SportsBook
      */
-    public function findAndUpdate(int $sportsBookId, array $values)
+    public function edit(int $sportsBookId, array $values)
     {
         $sportsBook = $this->find($sportsBookId);
         $sportsBook->fill($values)
             ->save();
 
         return $sportsBook->refresh();
+    }
+
+    /**
+     * Elimina una casa de apueta
+     * @param int $sportsBookId
+     * @return void
+     */
+    public function delete(int $sportsBookId)
+    {
+        $sportsBook = $this->find($sportsBookId);
+        $sportsBook->delete();
+    }
+
+    /**
+     * Habilita o deshabilita una casa
+     * @param integer $sportsBookId
+     * @return SportsBook
+     */
+    public function toggleActive(int $sportsBookId)
+    {
+        $sportsBook = $this->find($sportsBookId);
+
+        $sportsBook->update([
+            "is_active" => !$sportsBook->is_active
+        ]);
+
+        return $sportsBook;
     }
 }

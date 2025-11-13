@@ -1,5 +1,5 @@
 <?php
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\SportsBook;
 
 use Tests\TestCase;
 use BetManager\Catalog\Models\SportsBook;
@@ -27,7 +27,8 @@ class CreateSportsBookTest extends TestCase
         $response->assertCreated()
             ->assertJson([
                 "data" => [
-                    "name" => $payload["name"]
+                    "name" => $payload["name"],
+                    "is_active" => true
                 ]
             ]);
     }

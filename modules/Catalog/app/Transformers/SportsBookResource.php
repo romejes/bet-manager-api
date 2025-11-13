@@ -20,6 +20,7 @@ class SportsBookResource extends JsonResource
         return [
             "id" => $this->resource->id,
             "name" => $this->resource->name,
+            "is_active" => $this->resource->is_active
         ];
     }
 }
