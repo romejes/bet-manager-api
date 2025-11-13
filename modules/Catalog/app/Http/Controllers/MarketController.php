@@ -57,4 +57,10 @@ class MarketController extends Controller
         $market = $this->marketService->findAndUpdate($id, $request->all());
         return new MarketResource($market);
     }
+
+    public function destroy(int $marketId)
+    {
+        $this->marketService->delete($marketId);
+        return response()->noContent();
+    }
 }

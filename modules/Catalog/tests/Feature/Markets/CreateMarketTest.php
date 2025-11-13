@@ -1,5 +1,5 @@
 <?php
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\Markets;
 
 use BetManager\Catalog\Models\Market;
 use Tests\TestCase;

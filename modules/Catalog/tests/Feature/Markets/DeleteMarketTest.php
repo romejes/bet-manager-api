@@ -1,12 +1,11 @@
 <?php
-
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\Markets;
 
 use BetManager\Catalog\Models\Market;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 
-class FindMarketTest extends TestCase
+class DeleteMarketTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -15,23 +14,19 @@ class FindMarketTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->routeName = "api.markets.show";
+        $this->routeName = "api.markets.destroy";
     }
 
-    public function test_returns_200_when_market_was_found(): void
+    public function test_returns_204_when_market_was_deleted(): void
     {
         $market = Market::factory()->create();
 
         $url = route($this->routeName, ["market_id" => $market->id]);
-        $response = $this->getJson($url);
+        $response = $this->deleteJson($url);
 
-        $response->assertOk()
-            ->assertJson([
-                "data" => [
-                    "id" => $market->id,
-                    "name" => $market->name
-                ]
-            ]);
+        $response->assertNoContent();
+
+        $this->assertDatabaseMissing("markets", ["id" => $market->id]);
     }
 
     public function test_returns_404_when_market_was_not_found(): void
@@ -39,7 +34,7 @@ class FindMarketTest extends TestCase
         $marketId = 1;
 
         $url = route($this->routeName, ["market_id" => $marketId]);
-        $response = $this->getJson($url);
+        $response = $this->deleteJson($url);
 
         $response->assertNotFound();
     }

@@ -53,4 +53,15 @@ class MarketService
 
         return $market->refresh();
     }
+
+    /**
+     * Elimina un mercado
+     * @param int $marketId
+     * @return void
+     */
+    public function delete(int $marketId)
+    {
+        $market = $this->find($marketId);
+        $market->delete();
+    }
 }
