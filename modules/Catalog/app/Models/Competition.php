@@ -17,11 +17,21 @@ class Competition extends Model
      * The attributes that are mass assignable.
      */
     protected $fillable = [
-        "name"
+        "name",
+        "competition_scope_id"
     ];
 
     protected static function newFactory(): CompetitionFactory
     {
         return CompetitionFactory::new();
     }
+
+    // ======== RELATIONS ========
+
+    public function competitionScope()
+    {
+        return $this->belongsTo(CompetitionScope::class, "competition_scope_id");
+    }
+
+    // ======== METHODS ========
 }

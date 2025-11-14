@@ -1,6 +1,6 @@
 <?php
 
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\Competition;
 
 use BetManager\Catalog\Models\Competition;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -29,7 +29,10 @@ class FindCompetitionTest extends TestCase
             ->assertJson([
                 "data" => [
                     "id" => $competition->id,
-                    "name" => $competition->name
+                    "name" => $competition->name,
+                    "competition_scope" => [
+                        "id" => $competition->competition_scope_id
+                    ]
                 ]
             ]);
     }

@@ -2,6 +2,7 @@
 
 namespace BetManager\Catalog\Database\Factories;
 
+use BetManager\Catalog\Models\CompetitionScope;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CompetitionFactory extends Factory
@@ -17,7 +18,8 @@ class CompetitionFactory extends Factory
     public function definition(): array
     {
         return [
-            "name" => $this->faker->word()
+            "name" => $this->faker->word(),
+            "competition_scope_id" => fn() => CompetitionScope::factory()->create()
         ];
     }
 }

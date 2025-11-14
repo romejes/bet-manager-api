@@ -1,11 +1,12 @@
 <?php
 
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\Competition;
 
-use BetManager\Catalog\Models\Competition;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
+use BetManager\Catalog\Models\Competition;
+use Symfony\Component\HttpFoundation\Response;
+use BetManager\Catalog\Models\CompetitionScope;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 class UpdateCompetitionTest extends TestCase
 {
@@ -22,16 +23,23 @@ class UpdateCompetitionTest extends TestCase
     public function test_returns_200_when_competition_was_updated(): void
     {
         $competition = Competition::factory()->create();
+        $anotherCompetitionScope = CompetitionScope::factory()->create();
 
         $url = route($this->routeName, ["competition_id" => $competition->id]);
-        $payload = ["name" => "Liga 1"];
+        $payload = [
+            "name" => "Liga 1",
+            "competition_scope_id" => $anotherCompetitionScope->id
+        ];
         $response = $this->putJson($url, $payload);
 
         $response->assertOk()
             ->assertJson([
                 "data" => [
                     "id" => $competition->id,
-                    "name" => $payload["name"]
+                    "name" => $payload["name"],
+                    "competition_scope" => [
+                        "id" => $payload["competition_scope_id"]
+                    ]
                 ]
             ]);
     }
@@ -39,9 +47,13 @@ class UpdateCompetitionTest extends TestCase
     public function test_returns_404_when_competition_was_not_found(): void
     {
         $competitionId = 1;
+        $anotherCompetitionScope = CompetitionScope::factory()->create();
 
         $url = route($this->routeName, ["competition_id" => $competitionId]);
-        $payload = ["name" => "Liga 1"];
+        $payload = [
+            "name" => "Liga 1",
+            "competition_scope_id" => $anotherCompetitionScope->id
+        ];
         $response = $this->putJson($url, $payload);
 
         $response->assertNotFound();
@@ -50,37 +62,31 @@ class UpdateCompetitionTest extends TestCase
     public function test_returns_422_when_competition_name_is_required(): void
     {
         $competition = Competition::factory()->create();
+        $competitionScope = CompetitionScope::factory()->create();
 
         $url = route($this->routeName, ["competition_id" => $competition->id]);
-        $payload = ["name" => ""];
+        $payload = [
+            "name" => "",
+            "competition_scope_id" => $competitionScope->id
+        ];
         $response = $this->putJson($url, $payload);
 
         $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors(["name"]);
     }
 
-    public function test_returns_422_when_competition_name_is_already_used(): void
+    public function test_returns_422_when_competition_scope_id_is_required(): void
     {
         $competition = Competition::factory()->create();
 
-        $anotherCompetition = Competition::factory()->create();
-
         $url = route($this->routeName, ["competition_id" => $competition->id]);
-        $payload = ["name" => $anotherCompetition->name];
+        $payload = [
+            "name" => "Liga 1",
+            "competition_scope_id" => null
+        ];
         $response = $this->putJson($url, $payload);
 
         $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
-            ->assertJsonValidationErrors(["name"]);
-    }
-
-    public function test_returns_200_when_competition_name_stills_same(): void
-    {
-        $competition = Competition::factory()->create();
-
-        $url = route($this->routeName, ["competition_id" => $competition->id]);
-        $payload = ["name" => $competition->name];
-        $response = $this->putJson($url, $payload);
-
-        $response->assertOk();
+            ->assertJsonValidationErrors(["competition_scope_id"]);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace BetManager\Catalog\Http\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateCompetitionRequest extends FormRequest
@@ -16,7 +15,10 @@ class CreateCompetitionRequest extends FormRequest
             "name" => [
                 "required",
                 "max:50",
-                Rule::unique("competitions", "name")
+            ],
+            "competition_scope_id" => [
+                "required",
+                "exists:competition_scopes,id"
             ]
         ];
     }

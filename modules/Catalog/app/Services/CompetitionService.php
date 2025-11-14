@@ -3,6 +3,7 @@ namespace BetManager\Catalog\Services;
 
 use BetManager\Catalog\Models\Competition;
 use BetManager\Catalog\Queries\CompetitionQuery;
+use Exception;
 
 class CompetitionService
 {
@@ -48,6 +49,7 @@ class CompetitionService
     public function findAndUpdate(int $competitionId, array $values): Competition
     {
         $competition = $this->find($competitionId);
+
         $competition->fill($values)
             ->save();
 

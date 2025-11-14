@@ -20,6 +20,7 @@ class CompetitionResource extends JsonResource
         return [
             "id" => $this->resource->id,
             "name" => $this->resource->name,
+            "competition_scope" => new CompetitionScopeResource($this->resource->competitionScope)
         ];
     }
 }

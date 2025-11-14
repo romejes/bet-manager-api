@@ -2,7 +2,6 @@
 
 namespace BetManager\Catalog\Http\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCompetitionRequest extends FormRequest
@@ -12,14 +11,14 @@ class UpdateCompetitionRequest extends FormRequest
      */
     public function rules(): array
     {
-        $competitionId = $this->route("competition_id");
-
         return [
             "name" => [
                 "required",
                 "max:50",
-                Rule::unique("competitions", "name")
-                    ->ignore($competitionId)
+            ],
+            "competition_scope_id" => [
+                "required",
+                "exists:competition_scopes,id"
             ]
         ];
     }

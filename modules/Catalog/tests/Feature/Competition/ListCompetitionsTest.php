@@ -1,6 +1,6 @@
 <?php
 
-namespace BetManager\Catalog\Tests\Feature;
+namespace BetManager\Catalog\Tests\Feature\Competition;
 
 use BetManager\Catalog\Models\Competition;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
