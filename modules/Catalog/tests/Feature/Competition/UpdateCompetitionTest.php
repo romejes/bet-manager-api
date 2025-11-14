@@ -44,6 +44,29 @@ class UpdateCompetitionTest extends TestCase
             ]);
     }
 
+    public function test_returns_200_and_updated_competition_when_scope_and_name_are_not_modified(): void
+    {
+        $competition = Competition::factory()->create();
+
+        $url = route($this->routeName, ["competition_id" => $competition->id]);
+        $payload = [
+            "name" => $competition->name,
+            "competition_scope_id" => $competition->competition_scope_id
+        ];
+        $response = $this->putJson($url, $payload);
+
+        $response->assertOk()
+            ->assertJson([
+                "data" => [
+                    "id" => $competition->id,
+                    "name" => $payload["name"],
+                    "competition_scope" => [
+                        "id" => $payload["competition_scope_id"]
+                    ]
+                ]
+            ]);
+    }
+
     public function test_returns_404_when_competition_was_not_found(): void
     {
         $competitionId = 1;
@@ -88,5 +111,23 @@ class UpdateCompetitionTest extends TestCase
 
         $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors(["competition_scope_id"]);
+    }
+
+    public function test_returns_422_when_competition_scope_and_name_are_taken(): void
+    {
+        $competition = Competition::factory()->create();
+        $anotherCompetition = Competition::factory()->create();
+
+        $url = route($this->routeName, ["competition_id" => $competition->id]);
+        $payload = [
+            "name" => $anotherCompetition->name,
+            "competition_scope_id" => $anotherCompetition->competition_scope_id
+        ];
+        $response = $this->putJson($url, $payload);
+
+        $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJson([
+                "message" => 'Ya existe una competencia con el mismo ambito y nombre.'
+            ]);
     }
 }

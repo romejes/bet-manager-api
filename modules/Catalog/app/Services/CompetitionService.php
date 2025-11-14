@@ -1,9 +1,9 @@
 <?php
 namespace BetManager\Catalog\Services;
 
+use App\Exceptions\DomainRuleException;
 use BetManager\Catalog\Models\Competition;
 use BetManager\Catalog\Queries\CompetitionQuery;
-use Exception;
 
 class CompetitionService
 {
@@ -27,6 +27,11 @@ class CompetitionService
      */
     public function create(array $values): Competition
     {
+        $this->ensureUniqueScopeAndName(
+            $values["competition_scope_id"],
+            $values["name"],
+        );
+
         return $this->competition->create($values);
     }
 
@@ -50,9 +55,33 @@ class CompetitionService
     {
         $competition = $this->find($competitionId);
 
+        $this->ensureUniqueScopeAndName(
+            $values["competition_scope_id"],
+            $values["name"],
+            $competition->id
+        );
+
         $competition->fill($values)
             ->save();
 
         return $competition->refresh();
+    }
+
+    /**
+     * Valida que la competicion no tenga un nombre y ambito existente
+     * @param int $competitionScopeId
+     * @param string $name
+     * @param int|null $ignoreId
+     * @throws \DomainException
+     * @return void
+     */
+    private function ensureUniqueScopeAndName(int $competitionScopeId, string $name, ?int $ignoreId = null): void
+    {
+        $existingCompetition = $this->query
+            ->findByScopeAndName($competitionScopeId, $name);
+
+        if ($existingCompetition && $existingCompetition->id !== $ignoreId) {
+            throw new DomainRuleException('Ya existe una competencia con el mismo ambito y nombre.');
+        }
     }
 }

@@ -1,10 +1,10 @@
 <?php
 namespace BetManager\Catalog\Tests\Feature\Competition;
 
-use BetManager\Catalog\Models\Competition;
-use BetManager\Catalog\Models\CompetitionScope;
 use Tests\TestCase;
+use BetManager\Catalog\Models\Competition;
 use Symfony\Component\HttpFoundation\Response;
+use BetManager\Catalog\Models\CompetitionScope;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 
 class CreateCompetitionTest extends TestCase
@@ -67,5 +67,22 @@ class CreateCompetitionTest extends TestCase
 
         $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
             ->assertJsonValidationErrors(["competition_scope_id"]);
+    }
+
+    public function test_returns_422_when_competition_scope_id_and_name_are_taken(): void
+    {
+        $competition = Competition::factory()->create();
+
+        $url = route($this->routeName);
+        $payload = [
+            "name" => $competition->name,
+            "competition_scope_id" => $competition->competition_scope_id
+        ];
+        $response = $this->postJson($url, $payload);
+
+        $response->assertStatus(Response::HTTP_UNPROCESSABLE_ENTITY)
+            ->assertJson([
+                "message" => 'Ya existe una competencia con el mismo ambito y nombre.'
+            ]);
     }
 }

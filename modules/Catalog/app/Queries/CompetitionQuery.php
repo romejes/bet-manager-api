@@ -20,4 +20,21 @@ class CompetitionQuery
             ->query()
             ->paginate($perPage);
     }
+
+    /**
+     * Buscar una competencia que tenga un ambito y nombre
+     * @param int $competitionScopeId
+     * @param string $name
+     * @return Competition|null
+     */
+    public function findByScopeAndName(int $competitionScopeId, string $name)
+    {
+        return $this->competition
+            ->query()
+            ->where([
+                "competition_scope_id" => $competitionScopeId,
+                "name" => $name
+            ])
+            ->first();
+    }
 }
